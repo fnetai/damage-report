@@ -233,9 +233,9 @@ A flow that is used finds what small examples do not.
   `min: 1` was set; its own tests always picked something first. Fixed in 0.1.2, with a
   test. The short play holds it now.
 - **It found two forms that read `min` differently.** In `@fnet/form-ranking`, `min` alone
-  asks for an answer; in `@fnet/form-choice`, nothing picked is what `required` decides,
-  also with `min`. Both are written down in their references; whether they should agree is
-  open.
+  asked for an answer; in `@fnet/form-choice`, nothing picked was what `required` decided,
+  also with `min`. They agree since `@fnet/form-choice` 0.1.2: `min` asks for at least so
+  many, in both.
 - **A play list needs to wait for a screen before it types.** Typing right after a click
   can reach the screen that is about to go. Naming the screen first is the wait.
 
