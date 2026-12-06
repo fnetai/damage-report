@@ -1,0 +1,28 @@
+name: damage-report
+
+features:
+  print_steps: true
+  runtime:
+    type: bun
+
+flows: g::file://./fnet/flows.yml
+
+commands:
+  # The server and the pages it serves, from one build. Reports are kept in ./claims.
+  serve:
+    usage: frun serve
+    steps:
+      - fnet build
+      - cd .workspace && bun ./dist/cli/esm/index.js --port 8792 --dir ../claims
+
+  # A flow with forms needs a page. play builds the flow, starts its server with an empty
+  # folder for the reports, and goes through the screens in a DOM as $meta.play in
+  # fnet/flows.yml says: see play/play.mjs.
+  play:
+    usage: frun play
+    steps:
+      - bun install --cwd ./play --silent
+      - fnet build
+      - bun ./play/play.mjs ./fnet/flows.yml
+      - bun ./play/play.mjs ./fnet/flows.yml play-late
+      - bun ./play/play.mjs ./fnet/flows.yml play-offline

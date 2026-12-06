@@ -1,0 +1,26 @@
+# damage-report
+
+A whole Flownet flow that people use: a report of a damaged delivery, from the first screen
+to the server.
+
+Someone got a parcel that is damaged, incomplete, wrong or late. They say who they are,
+which delivery it is and what went wrong, show photos, say what would put it right, sign,
+and send. A server takes the report and its photos and answers with a number.
+
+One project, one file of flows ([fnet/flows.yml](fnet/flows.yml)):
+
+- `app`: the pages, twelve screens made of the published forms of Flownet. No form is
+  written in this project.
+- `main`: the server. It serves the pages and takes the report (`POST /api/claims`) and its
+  photos (`PUT /api/claims/:id/photos/:name`).
+- `delivery`: two questions that belong together, shown under one heading.
+
+```
+frun serve     # build, then the server with its pages on http://127.0.0.1:8792
+frun play      # build, then go through the pages in a DOM, three ways
+```
+
+Needs the Flownet CLI after 1.28.0 (`main` of `fnetai/cli` today) and Bun.
+
+The walk through:
+[.justai/expert/reference/damage-report.md](.justai/expert/reference/damage-report.md).

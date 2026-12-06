@@ -1,0 +1,262 @@
+---
+tags:
+  - damage-report
+  - example
+  - flow
+  - form
+  - server
+  - survey
+  - upload
+  - ux
+  - flownet
+  - reference
+
+summary: |
+  A walk through `fnetai/damage-report`: a whole Flownet flow that people use, a report of a
+  damaged delivery. Twelve screens made of the published forms of Flownet (a welcome,
+  contact fields, a group of questions, a choice with a question that is left out, photos,
+  a matrix, a ranking, a long text, a signature, a review, an end), and in the same project
+  the server that takes the report and its photos. The document covers what the flow is for,
+  the file of flows part by part, how an answer leads to the next screen, how the report is
+  sent and what happens when the server does not answer, the server and its two addresses,
+  what is checked and how, what building it showed about Flownet, and the limits.
+
+queries:
+  # Questions
+  - "How do I build a complete form flow with Flownet, from the first screen to a server?"
+  - "Is there a real example of a Flownet flow with many forms?"
+  - "How do I send the answers of a form flow to a server?"
+  - "How do I send the photos of a file question to a server from a flow?"
+  - "How do I leave out questions depending on an answer in a longer flow?"
+  - "What should a flow show when the server does not answer?"
+  - "How do I keep a backend and its pages in one Flownet project?"
+  - "How do I take an uploaded file in a flow that is a server?"
+  - "How do I test a flow with forms and a server without a browser?"
+  - "How do I build a claim form or a complaint form with Flownet?"
+
+  # Noun/keyword phrases
+  - "damage-report"
+  - "example flow with forms and a server"
+  - "POST /api/claims"
+  - "PUT /api/claims/:id/photos/:name"
+  - "try except in a function of a form"
+  - "review screen that sends"
+  - "play with a server"
+
+  # Imperative/task forms
+  - "Build a report form with photos and a signature"
+  - "Take a JSON report and files in a flow server"
+  - "Show a retry screen when a request fails"
+  - "Play a flow of forms against its own server"
+
+  # Symptoms
+  - "the flow stays on the review screen after Send"
+  - "the report was saved but the photos were not"
+  - "The server did not take the report"
+---
+
+# `damage-report`: a walk through
+
+The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
+1.4.5. What it does is played by three lists in `fnet/flows.yml` (`frun play`); the server
+was also asked by hand with `curl`. What was not tried is said under "Limits".
+
+## What it is for
+
+Someone got a parcel that is damaged, incomplete, wrong or late, and reports it. The
+company needs to know who, which delivery, what went wrong, what it looks like, what would
+put it right, and that the person stands by it. That is a dozen questions of different
+kinds, a few of which depend on an earlier answer, and at the end something has to arrive
+somewhere.
+
+It is the kind of thing form tools are bought for. Here it is one file of flows.
+
+## One file, three flows
+
+`fnet/flows.yml` holds everything that happens:
+
+| Flow | Is |
+| --- | --- |
+| `app` | the pages: what the person sees, in order |
+| `main` | the server: serves the pages, takes the report and the photos |
+| `delivery` | two questions that belong together, shown inside one screen of `app` |
+
+One build (`fnet build`) gives the page (`dist/app/esm`) and the program of the server
+(`dist/cli/esm`). The server serves the page it was built with.
+
+Reading `app` from top to bottom is reading what the person goes through. There is no
+other place where the order of the screens, or what is asked, is decided.
+
+## The pages
+
+| Step | Form | Asks | Answer |
+| --- | --- | --- | --- |
+| `welcome` | `@fnet/form-dialog` | nothing: says what this is, one button | |
+| `who` | `@fnet/form-fields` | first name, last name, email on one screen | `who` (an object) |
+| `delivery` | `@fnet/form-group` | the order number, then the day it arrived, under one heading | `delivery` (`{ order, day }`) |
+| `what` | `@fnet/form-choice` | what went wrong: one of four | `what` (`damaged`, `missing`, `wrong`, `late`) |
+| `photos` | `@fnet/form-file` | one to three pictures | `photos` (a list with the files) |
+| `rate` | `@fnet/form-matrix` | the packaging and the courier: bad, fine, good | `rating` (an object) |
+| `wish` | `@fnet/form-ranking` | what would put it right: up to two, in order | `wish` (a list) |
+| `note` | `@fnet/form-text` | anything else, in lines; can be left empty | `note` |
+| `sign` | `@fnet/form-signature` | a signature, drawn or typed | `signature` |
+| `review` | `@fnet/form-dialog` | says what will be sent; its button sends | `claim` (from the server) |
+| `not-sent` | `@fnet/form-dialog` | only when sending failed: try again | |
+| `done` | `@fnet/form-dialog` | the number of the report | |
+
+Every answer is the `result:` of its step, a variable of the flow. No form is written in
+the project: the forms are the published ones, named with `npm:`.
+
+### A question that is left out
+
+A delivery that only came late has nothing to photograph and no packaging to judge. One
+step between the questions says so:
+
+```yaml
+- only-late:
+    if::e::v::what === 'late':
+      next: wish
+```
+
+`photos` and `rate` are then not shown, and their variables are never set. The step that
+sends reads them as they are, and the review screen counts the photos with
+`(v::photos || []).length`.
+
+### Questions under one heading
+
+`delivery` is a `@fnet/form-group`: its title, `Your delivery`, stays while the two
+questions of the flow `delivery` run under it. The group is one step of `app`, and its
+result is what the flow inside returned:
+
+```yaml
+- delivery:
+    form: npm:@fnet/form-group
+    props:
+      title: Your delivery
+      description: e::`So that we can find it, ${v::who.first}.`
+      m::flow:
+        call: delivery
+        return: e::result?.value
+    result: delivery
+```
+
+### Words that use an earlier answer
+
+`e::` in a prop is worked out when the step runs, so a screen can speak to the person:
+`So that we can find it, Ada.`, `Thank you, Ada`, and the review that says
+`Order A-10482, 2 photo(s), signed by Ada.`
+
+## Sending, and when it fails
+
+The report is sent by the button of the review screen. A button of `@fnet/form-dialog`
+takes a piece of flow as its action (`m::action`):
+
+```yaml
+controls:
+  - title: Send the report
+    m::action:
+      steps:
+        - send:
+            try:
+              call: send-report
+              args:
+                report: { who: v::who, delivery: v::delivery, ... }
+                photos: v::photos
+              result: claim
+              next: done
+            except:
+              next: not-sent
+```
+
+- `send-report` (`src/send-report.js`) runs in the page. It posts the answers as JSON, gets
+  the number of the report, and then puts each photo to the server with that number, the
+  `File` of the browser as the body of the request.
+- When it returns, the flow goes to `done`, which shows the number and how many photos the
+  server has.
+- When it fails (the server does not answer, or does not take the report), the flow goes
+  to `not-sent`. That screen has one button, back to `review`. Nothing is lost: everything
+  the person answered is in the variables of the flow, so trying again sends the same
+  report.
+
+## The server
+
+`main` has `features: server: true` and two params, `port` and `dir` (the folder the
+reports are kept in). It makes an HTTP server with `@fnet/node-express`, serves the pages,
+and has two addresses, each a function written as steps (`m::handler`):
+
+| Address | Takes | Does | Answers |
+| --- | --- | --- | --- |
+| `POST /api/claims` | the report as JSON | `save-claim`: a folder `C-0001` in `dir`, with `report.json` | `{ id }` |
+| `PUT /api/claims/:id/photos/:name` | the bytes of one photo | `save-photo`: writes them into the folder of the report as they come | `{ name, size }` |
+
+- **The number goes on from what is on the disk**, so a server that starts again does not
+  write over what it has.
+- **What an address names is not trusted.** A photo for a report that is not there is
+  answered with 404. The name of the file is cut down to letters, digits, dots and dashes:
+  `../../escape.txt` is kept as `photo-escape.txt` in the folder of its report, and
+  `my photo (1).jpg` as `photo-my_photo__1_.jpg`.
+- **A photo larger than 10 MB** is answered with 413 and not kept.
+- The JSON of a report can be up to 1 MB (the setting of `@fnet/node-express`), which is
+  why the photos go in requests of their own.
+
+A handler is two steps: the function that does the work, and `send-json` with what it
+returned. The response object of the request is handed from the first step to the second
+with `output:`.
+
+## What is checked, and how
+
+`frun play` builds the project and goes through the pages in a DOM (`play/play.mjs`), three
+ways. Each starts the built server with a new, empty folder.
+
+| List | Goes through | Ends with |
+| --- | --- | --- |
+| `play` | every screen: contact, the delivery, damaged, two photos, the matrix, a ranking of two, a note, a typed signature, the review, send | `Your report is C-0001. We have 2 photo(s) with it.`, and the server kept `report.json` and both photos |
+| `play-late` | the short way: came too late, so no photos and no matrix; the ranking sent empty first, which is refused | `We have 0 photo(s) with it.`, and the server kept `report.json` only |
+| `play-offline` | the same without a server | `We could not send your report`, and `Try again` leads back to the review with everything kept |
+
+Each list names every screen it expects, word for word, so a change to what a person reads
+shows up as a difference.
+
+By hand, with the built server and `curl`: a report, a photo, a photo for a report that is
+not there (404), a name that tries to leave the folder (kept inside it), a photo of 11 MB
+(413). The first page as the server serves it was looked at in a headless Chrome at
+390×844 and 1280×800.
+
+## What building it showed
+
+A flow that is used finds what small examples do not.
+
+- **It ran the first time.** Twelve screens, a question left out, a group, a server with two
+  addresses: the first build went from the welcome to `C-0001` with both photos kept.
+  Nothing in the CLI had to change.
+- **It found a fault in a form.** `@fnet/form-ranking` 0.1.1 sent an empty order although
+  `min: 1` was set; its own tests always picked something first. Fixed in 0.1.2, with a
+  test. The short play holds it now.
+- **It found two forms that read `min` differently.** In `@fnet/form-ranking`, `min` alone
+  asks for an answer; in `@fnet/form-choice`, nothing picked is what `required` decides,
+  also with `min`. Both are written down in their references; whether they should agree is
+  open.
+- **A play list needs to wait for a screen before it types.** Typing right after a click
+  can reach the screen that is about to go. Naming the screen first is the wait.
+
+## Limits
+
+- **Not a product.** There is no sign-in, no email is sent, the reports are files in a
+  folder, and anyone who knows a number can add a photo to that report.
+- **The order number and the email are not checked against anything.**
+- **A drawn signature is in `report.json`** as the text of an SVG picture; it is not shown
+  to anyone again.
+- **The photos are sent one after another**, without a sign of progress; a photo the server
+  refuses is not counted, and the person is not told which one.
+- **No way back to an earlier question**, and no way to start over from the last screen.
+- Not measured: a real browser gone through by hand (the pages are played in a DOM), a real
+  phone, the camera of a phone as the source of a photo, a slow connection, several people
+  at once.
+
+## Related
+
+- The forms: their repos in `fnetai` (`form-dialog`, `form-fields`, `form-group`,
+  `form-text`, `form-choice`, `form-file`, `form-matrix`, `form-ranking`,
+  `form-signature`), each with a reference.
+- The form step, `result:`, `m::` functions and a server with its pages in one project:
+  `reference/forms.md` of the Flownet CLI.

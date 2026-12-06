@@ -1,0 +1,407 @@
+$meta:
+  subject: a report of a damaged delivery, from the first screen to the server
+  play:
+    server:
+      port: 8792
+      args:
+        dir: "<tmp>"
+    steps:
+      - screen: "Something wrong with your delivery? | Tell us what happened. It takes about two minutes. | Report a problem"
+      - click: Report a problem
+      - screen: "Who are you? | First name | * | Last name | Email | * | OK | press Enter ↵"
+      - type: Ada
+        into: "input[name=first]"
+      - type: Lovelace
+        into: "input[name=last]"
+      - type: ada@example.com
+        into: "input[name=email]"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - type: A-10482
+        into: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      - type: "2026-12-04"
+        into: ".asya-field"
+      - click: OK
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - click: It arrived damaged
+      - click: OK
+      - screen: "Show us | One to three photos of the parcel and what was in it. | Choose files | or drop them here | OK | press Enter ↵"
+      - choose:
+          - name: box.jpg
+            type: image/jpeg
+            text: a picture of the box
+          - name: inside.png
+            type: image/png
+            text: a picture of what was inside
+        into: "[data-picker]"
+      - click: OK
+      - screen: "How did it reach you? | The packaging | Bad | Fine | Good | The courier | Bad | Fine | Good | OK | press Enter ↵"
+      - click: "[data-cell='0:0']"
+      - click: "[data-cell='1:2']"
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | OK | press Enter ↵"
+      - click: A replacement
+      - click: My money back
+      - click: OK
+      - screen: "Anything else we should know? | OK | Ctrl + Enter ↵"
+      - type: The glass was broken when I opened the box.
+        into: ".asya-field"
+      - click: OK
+      - screen: "Sign your report | To say that what you told us is true. | Sign here | Clear | Type instead | OK | press Enter ↵"
+      - click: Type instead
+      - type: Ada Lovelace
+        into: "[data-typed]"
+      - click: OK
+      - screen: "Ready to send? | Order A-10482, 2 photo(s), signed by Ada. We will answer at ada@example.com. | Send the report"
+      - click: Send the report
+      - screen: "Thank you, Ada | Your report is C-0001. We have 2 photo(s) with it."
+      - kept:
+          - C-0001/report.json
+          - C-0001/photo-box.jpg
+          - C-0001/photo-inside.png
+
+  # The short way: a delivery that only came late has no photos and no packaging to judge.
+  play-late:
+    server:
+      port: 8792
+      args:
+        dir: "<tmp>"
+    steps:
+      - click: Report a problem
+      - screen: "Who are you? | First name | * | Last name | Email | * | OK | press Enter ↵"
+      - type: Grace
+        into: "input[name=first]"
+      - type: grace@example.com
+        into: "input[name=email]"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Grace. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - type: B-20077
+        into: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Grace. | When did it arrive? | OK | press Enter ↵"
+      - type: "2026-12-05"
+        into: ".asya-field"
+      - click: OK
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - click: It came too late
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | OK | press Enter ↵"
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | Please rank at least 1. | OK | press Enter ↵"
+      - click: A voucher
+      - click: OK
+      - screen: "Anything else we should know? | OK | Ctrl + Enter ↵"
+      - click: OK
+      - screen: "Sign your report | To say that what you told us is true. | Sign here | Clear | Type instead | OK | press Enter ↵"
+      - click: Type instead
+      - type: Grace Hopper
+        into: "[data-typed]"
+      - click: OK
+      - screen: "Ready to send? | Order B-20077, 0 photo(s), signed by Grace. We will answer at grace@example.com. | Send the report"
+      - click: Send the report
+      - screen: "Thank you, Grace | Your report is C-0001. We have 0 photo(s) with it."
+      - kept:
+          - C-0001/report.json
+
+  # The server does not answer: the person is told, and can try again with everything kept.
+  play-offline:
+    steps:
+      - click: Report a problem
+      - screen: "Who are you? | First name | * | Last name | Email | * | OK | press Enter ↵"
+      - type: Grace
+        into: "input[name=first]"
+      - type: grace@example.com
+        into: "input[name=email]"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Grace. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - type: B-20077
+        into: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Grace. | When did it arrive? | OK | press Enter ↵"
+      - type: "2026-12-05"
+        into: ".asya-field"
+      - click: OK
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - click: It came too late
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | OK | press Enter ↵"
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | Please rank at least 1. | OK | press Enter ↵"
+      - click: A voucher
+      - click: OK
+      - screen: "Anything else we should know? | OK | Ctrl + Enter ↵"
+      - click: OK
+      - screen: "Sign your report | To say that what you told us is true. | Sign here | Clear | Type instead | OK | press Enter ↵"
+      - click: Type instead
+      - type: Grace Hopper
+        into: "[data-typed]"
+      - click: OK
+      - screen: "Ready to send? | Order B-20077, 0 photo(s), signed by Grace. We will answer at grace@example.com. | Send the report"
+      - click: Send the report
+      - screen: "We could not send your report | Nothing is lost. Check your connection and try again. | Try again"
+      - click: Try again
+      - screen: "Ready to send? | Order B-20077, 0 photo(s), signed by Grace. We will answer at grace@example.com. | Send the report"
+
+# The server: it serves the pages of the app, takes a report, and takes its photos.
+main:
+  features:
+    server: true
+  params:
+    - port: 8792
+    - dir: claims
+  steps:
+    - create-server:
+        call: npm:@fnet/node-express
+        args:
+          server_port: v::port
+        result: server
+
+    - serve-app:
+        call: use:v::server.useStatic
+        args:
+          - /
+          - dist/app/esm
+
+    # POST /api/claims: what was answered, as JSON. Answers with the number of the report.
+    - claims-api:
+        call: use:v::server.post
+        args:
+          - /api/claims
+          - m::handler
+        modules:
+          handler:
+            steps:
+              - save:
+                  call: save-claim
+                  args:
+                    dir: v::dir
+                    report: e::args[0].body
+                  output:
+                    res: e::args[1]
+                    claim: e::result
+
+              - reply:
+                  call: send-json
+                  args:
+                    res: e::input.res
+                    body: e::input.claim
+
+    # PUT /api/claims/:id/photos/:name: one photo of a report, as the body of the request.
+    - photos-api:
+        call: use:v::server.put
+        args:
+          - /api/claims/:id/photos/:name
+          - m::handler
+        modules:
+          handler:
+            steps:
+              - save:
+                  call: save-photo
+                  args:
+                    dir: v::dir
+                    req: e::args[0]
+                  output:
+                    res: e::args[1]
+                    saved: e::result
+
+              - reply:
+                  call: send-json
+                  args:
+                    res: e::input.res
+                    status: e::input.saved.status
+                    body: e::input.saved.body
+
+    - wait-server:
+        call: use:v::server.wait
+
+# The pages: one question at a time, and at the end the report goes to the server above.
+app:
+  steps:
+    - welcome:
+        form: npm:@fnet/form-dialog
+        props:
+          title: Something wrong with your delivery?
+          description: Tell us what happened. It takes about two minutes.
+          controls:
+            - title: Report a problem
+
+    - who:
+        form: npm:@fnet/form-fields
+        props:
+          title: Who are you?
+          input:
+            type: contact
+            fields: [first, last, email]
+            required: [first, email]
+        result: who
+
+    # Two questions under one heading: a flow of its own, shown inside the group.
+    - delivery:
+        form: npm:@fnet/form-group
+        props:
+          title: Your delivery
+          description: e::`So that we can find it, ${v::who.first}.`
+          m::flow:
+            call: delivery
+            return: e::result?.value
+        result: delivery
+
+    - what:
+        form: npm:@fnet/form-choice
+        props:
+          title: What went wrong?
+          input:
+            options:
+              - value: damaged
+                label: It arrived damaged
+              - value: missing
+                label: Something is missing
+              - value: wrong
+                label: It is not what I ordered
+              - value: late
+                label: It came too late
+            required: true
+        result: what
+
+    # A delivery that only came late has nothing to photograph and no packaging to judge.
+    - only-late:
+        if::e::v::what === 'late':
+          next: wish
+
+    - photos:
+        form: npm:@fnet/form-file
+        props:
+          title: Show us
+          description: One to three photos of the parcel and what was in it.
+          input:
+            multiple: true
+            max: 3
+            accept: image/*
+            maxSize: 10MB
+            required: true
+        result: photos
+
+    - rate:
+        form: npm:@fnet/form-matrix
+        props:
+          title: How did it reach you?
+          input:
+            rows:
+              - value: packaging
+                label: The packaging
+              - value: courier
+                label: The courier
+            columns: [Bad, Fine, Good]
+            required: true
+        result: rating
+
+    - wish:
+        form: npm:@fnet/form-ranking
+        props:
+          title: What would put it right?
+          description: Pick up to two, the one you prefer first.
+          input:
+            options:
+              - value: replacement
+                label: A replacement
+              - value: refund
+                label: My money back
+              - value: repair
+                label: A repair
+              - value: voucher
+                label: A voucher
+            max: 2
+            min: 1
+        result: wish
+
+    - note:
+        form: npm:@fnet/form-text
+        props:
+          title: Anything else we should know?
+          input:
+            multiline: true
+        result: note
+
+    - sign:
+        form: npm:@fnet/form-signature
+        props:
+          title: Sign your report
+          description: To say that what you told us is true.
+          input:
+            required: true
+        result: signature
+
+    # The report is sent by the button of this screen: its function calls the server and
+    # then goes on to the last screen.
+    - review:
+        form: npm:@fnet/form-dialog
+        props:
+          title: Ready to send?
+          description: e::`Order ${v::delivery.order}, ${(v::photos || []).length} photo(s), signed by ${v::who.first}. We will answer at ${v::who.email}.`
+          controls:
+            - title: Send the report
+              m::action:
+                steps:
+                  # The server may not answer. Then the person is told so, and can try again:
+                  # nothing that was answered is lost, it is all in the variables of the flow.
+                  - send:
+                      try:
+                        call: send-report
+                        args:
+                          report:
+                            who: v::who
+                            delivery: v::delivery
+                            what: v::what
+                            rating: v::rating
+                            wish: v::wish
+                            note: v::note
+                            signature: v::signature
+                          photos: v::photos
+                        result: claim
+                        next: done
+                      except:
+                        next: not-sent
+
+    - not-sent:
+        form: npm:@fnet/form-dialog
+        props:
+          title: We could not send your report
+          description: Nothing is lost. Check your connection and try again.
+          controls:
+            - title: Try again
+              m::action:
+                next: review
+
+    - done:
+        form: npm:@fnet/form-dialog
+        props:
+          title: e::`Thank you, ${v::who.first}`
+          description: e::`Your report is ${v::claim.id}. We have ${v::claim.photos} photo(s) with it.`
+
+# The questions of the group "Your delivery".
+delivery:
+  steps:
+    - order:
+        form: npm:@fnet/form-text
+        props:
+          title: What is the order number?
+          description: It is on the label, and in the email we sent.
+          input:
+            required: true
+        result: order
+
+    - day:
+        form: npm:@fnet/form-text
+        props:
+          title: When did it arrive?
+          input:
+            type: date
+            required: true
+        result: day
+
+    - end:
+        return:
+          order: v::order
+          day: v::day
