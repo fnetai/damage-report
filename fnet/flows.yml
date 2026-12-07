@@ -112,8 +112,12 @@ $meta:
       - click: OK
       - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
       - progress: 22
-      # Back to the group: it starts at its first question, and both have the answers they had.
+      # Back into the group: its last question, where it was left. Both have the answers they had.
       - click: .asya-back
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      - field: "2026-12-04"
+        of: ".asya-field"
+      - click: Back
       - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
       - field: A-10482
         of: ".asya-field"
