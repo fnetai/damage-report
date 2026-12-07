@@ -85,16 +85,26 @@ $meta:
       - click: OK
       - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
       - progress: 11
-      # The group has the way back of the flow around it; its first question has none of its own.
+      # The group shows one arrow, in its head. From its first question it leads out of the
+      # group; from the second, to the first.
+      - there: ".asya-head > .asya-way > .asya-back"
       - gone: ".asya .asya .asya-back"
       - type: A-10482
         into: ".asya-field"
       - click: OK
       - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
-      - click: ".asya .asya .asya-back"
+      - gone: ".asya .asya .asya-back"
+      - click: Back
       - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
       - field: A-10482
         of: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      # The back of the browser leads the same way, and forward leads nowhere.
+      - browser: back
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - browser: forward
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
       - click: OK
       - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
       - type: "2026-12-04"
@@ -322,6 +332,7 @@ app:
     progress: steps
     transition: push
     back: true
+    history: true
   steps:
     - welcome:
         form: npm:@fnet/form-dialog

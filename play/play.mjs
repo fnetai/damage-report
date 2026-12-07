@@ -215,6 +215,15 @@ for (const step of play.steps) {
   } else if ('gone' in step) {
     const none = await until(() => !window.document.querySelector(step.gone));
     report(!!none, `gone: ${step.gone}`, 'it is on the screen');
+  } else if ('browser' in step) {
+    // The back of the browser (or forward), as a person presses it. The browser moves a
+    // moment later, and tells the page then.
+    const known = step.browser === 'back' || step.browser === 'forward';
+    if (known) {
+      window.history[step.browser]();
+      await sleep(100);
+    }
+    report(known, `browser: ${step.browser}`, 'back or forward');
   } else if ('kept' in step) {
     // What the server wrote into the folder it was given: the files, by their path in it.
     const filesIn = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(join(dir, entry.name)) : [relative(fresh, join(dir, entry.name))]));
@@ -226,7 +235,7 @@ for (const step of play.steps) {
     report(hasReturned && isDeepStrictEqual(returned, step.returns), `returns: ${JSON.stringify(step.returns)}`,
       hasReturned ? `the flow returned: ${JSON.stringify(returned)}` : 'the flow has not returned');
   } else {
-    report(false, JSON.stringify(step), 'not a play step: screen, type, click, choose, field, progress, there, gone, kept or returns');
+    report(false, JSON.stringify(step), 'not a play step: screen, type, click, choose, field, progress, there, gone, browser, kept or returns');
   }
 }
 

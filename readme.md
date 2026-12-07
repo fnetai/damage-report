@@ -12,7 +12,8 @@ One project, one file of flows ([fnet/flows.yml](fnet/flows.yml)):
 - `app`: the pages, twelve screens made of the published forms of Flownet. No form is
   written in this project. Every question says how far the person is and has a way back
   to the one before (`features: progress: steps` and `back` on the flow), and the screens
-  push like those of a phone (`features: transition: push`); after the report is sent, the
+  push like those of a phone (`features: transition: push`), where the back of the browser
+  goes to the question before (`features: history: true`); after the report is sent, the
   way back is closed (`back: false`).
 - `main`: the server. It serves the pages and takes the report (`POST /api/claims`) and its
   photos (`PUT /api/claims/:id/photos/:name`).
