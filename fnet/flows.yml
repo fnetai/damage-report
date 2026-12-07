@@ -319,7 +319,8 @@ main:
 app:
   # Every screen is told how far the person is, and has a way back to the one before.
   features:
-    progress: true
+    progress: steps
+    transition: push
     back: true
   steps:
     - welcome:
@@ -492,6 +493,7 @@ app:
 delivery:
   features:
     back: true
+    transition: push
   steps:
     - order:
         form: npm:@fnet/form-text
