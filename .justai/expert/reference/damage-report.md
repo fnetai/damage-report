@@ -29,6 +29,8 @@ queries:
   - "How do I send the photos of a file question to a server from a flow?"
   - "How do I leave out questions depending on an answer in a longer flow?"
   - "Is there an example of a flow with a progress bar and a back button?"
+  - "Is there an example of a flow whose screens push like a phone app?"
+  - "Is there an example of a flow that shows its progress as steps?"
   - "What happens to the photos when a person goes back and changes an earlier answer?"
   - "How do I stop a person from going back after the report is sent?"
   - "What should a flow show when the server does not answer?"
@@ -63,7 +65,7 @@ queries:
 # `damage-report`: a walk through
 
 The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
-1.4.5, with `@fnet/react-layout-asya` 0.2.6, `@fnet/react-app` 0.1.25, `@fnet/form-file`
+1.4.5, with `@fnet/react-layout-asya` 0.2.7, `@fnet/react-app` 0.1.26, `@fnet/form-file`
 0.1.2 and `@fnet/form-signature` 0.1.3. What it does is played by four lists in `fnet/flows.yml` (`frun play`); the server
 was also asked by hand with `curl`, and the pages were gone through by hand in Chrome at a
 desk. What was not tried is said under "Limits".
@@ -154,13 +156,21 @@ The flow `app` says it once:
 ```yaml
 app:
   features:
-    progress: true
+    progress: steps
+    transition: push
     back: true
 ```
 
-- **Every question has a line that fills** above it. The nine screens from `who` to
-  `review` are counted; the welcome and `not-sent` say `progress: false` and have none, and
-  the last screen says `progress: 1`.
+- **Every question has a line in nine pieces** above it, filled up to the question the
+  person is at (`progress: steps`; it was a line that fills, `progress: true`, until the
+  frame could show a place among steps). The nine screens from `who` to `review` are
+  counted; the welcome and `not-sent` say `progress: false` and have none, and the last
+  screen says `progress: 1`, which is all nine filled. Going on, the next piece fills; going
+  back, it empties.
+- **The screens push** (`transition: push`): the next question comes in from the side over
+  the one before, as on a phone, and going back it is pulled away again. The arrow and the
+  line in pieces are not part of the screen that moves: they stay where they are. The flow
+  inside the group says `transition: push` too, since each flow says its own.
 - **Every screen after the first has an arrow** before that line: the way back to the
   screen before. The answer of that screen is there again: the fields, the choice, the
   photos, the matrix, the order of the wishes, the note, the signature.
@@ -274,7 +284,9 @@ serve` and `@fnet/form-signature` 0.1.1:
   Cmd and Enter; a signature of three strokes drawn with the mouse. The review said
   `3 photo(s)`, the end `Your report is C-0002. We have 3 photo(s) with it.`, and the
   folder of the server had `report.json` and the three pictures.
-- **With how far and the way back** (built with `@fnet/react-app` 0.1.25): the line and
+- **With how far and the way back** (built with `@fnet/react-app` 0.1.25, when how far
+  was a line that fills and the screens faded; with steps and push the four lists were
+  played, and the pages were looked at by the person the example was made for): the line and
   the arrow on every question, in the group an arrow above its heading and one above its
   second question; the short way with a drawn signature, on to the review, back with the
   arrow (the drawing was still in its place), on again and sent: the last screen had a
@@ -302,6 +314,9 @@ A flow that is used finds what small examples do not.
 - **It asked for a way back, and for how far.** Twelve screens in a row without either was
   the first thing a person missed. The flow got both with five lines (`features:` on two
   flows, `progress:` on three screens, `back: false` on one), once the CLI could give them.
+  Then the line that fills read like a download, and the screens changed all the same way:
+  the frame learned to show a place among steps and the app to change screens in ten ways,
+  and the flow took `progress: steps` and `transition: push` with two more lines.
   Two forms could not take their answer back, so a person who went back had to choose the
   photos and sign again: `@fnet/form-file` 0.1.2 and `@fnet/form-signature` 0.1.3 start
   with the answer they gave.
