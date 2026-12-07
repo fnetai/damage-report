@@ -1,6 +1,8 @@
 $meta:
   subject: a report of a damaged delivery, from the first screen to the server
-  play:
+
+$play:
+  damaged:
     server:
       port: 8792
       args:
@@ -65,7 +67,7 @@ $meta:
   # The way back: every screen has one, the answers come back with it, and what was answered
   # on a way that is not taken again is gone. Here two photos are given, the person goes back
   # and says the parcel only came late: the report is sent with no photo.
-  play-back:
+  back:
     server:
       port: 8792
       args:
@@ -176,7 +178,7 @@ $meta:
           - C-0001/report.json
 
   # The short way: a delivery that only came late has no photos and no packaging to judge.
-  play-late:
+  late:
     server:
       port: 8792
       args:
@@ -219,7 +221,7 @@ $meta:
           - C-0001/report.json
 
   # The server does not answer: the person is told, and can try again with everything kept.
-  play-offline:
+  offline:
     steps:
       - click: Report a problem
       - screen: "Who are you? | First name | * | Last name | Email | * | OK | press Enter ↵"
@@ -258,6 +260,7 @@ $meta:
       - screen: "Ready to send? | Order B-20077, 0 photo(s), signed by Grace. We will answer at grace@example.com. | Send the report"
 
 # The server: it serves the pages of the app, takes a report, and takes its photos.
+
 main:
   features:
     server: true

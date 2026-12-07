@@ -7,7 +7,7 @@ Someone got a parcel that is damaged, incomplete, wrong or late. They say who th
 which delivery it is and what went wrong, show photos, say what would put it right, sign,
 and send. A server takes the report and its photos and answers with a number.
 
-One project, one file of flows ([fnet/flows.yml](fnet/flows.yml)):
+One project, one file of flows ([src/index.yml](src/index.yml)):
 
 - `app`: the pages, twelve screens made of the published forms of Flownet. No form is
   written in this project. Every question says how far the person is and has a way back
@@ -21,8 +21,12 @@ One project, one file of flows ([fnet/flows.yml](fnet/flows.yml)):
 
 ```
 frun serve     # build, then the server with its pages on http://127.0.0.1:8792
-frun play      # build, then go through the pages in a DOM, four ways
+fnet play      # build, then go through the pages in a DOM, four ways
 ```
+
+The project is its flows, four small functions for the server (`src/`), and what its flows
+must do (the four play lists in the flows file). The player, the page, the command line
+program and the server around them are written by the build.
 
 Needs the Flownet CLI after 1.28.0 (`main` of `fnetai/cli` today) and Bun.
 
