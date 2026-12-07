@@ -26,3 +26,4 @@ commands:
       - bun ./play/play.mjs ./fnet/flows.yml
       - bun ./play/play.mjs ./fnet/flows.yml play-late
       - bun ./play/play.mjs ./fnet/flows.yml play-offline
+      - bun ./play/play.mjs ./fnet/flows.yml play-back
