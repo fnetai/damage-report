@@ -59,7 +59,8 @@ queries:
 
 The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
 1.4.5. What it does is played by three lists in `fnet/flows.yml` (`frun play`); the server
-was also asked by hand with `curl`. What was not tried is said under "Limits".
+was also asked by hand with `curl`, and the pages were gone through by hand in Chrome at a
+desk. What was not tried is said under "Limits".
 
 ## What it is for
 
@@ -222,6 +223,24 @@ not there (404), a name that tries to leave the folder (kept inside it), a photo
 (413). The first page as the server serves it was looked at in a headless Chrome at
 390×844 and 1280×800.
 
+By hand in Chrome on a Mac, at a desk (a window 1512 wide), with the server of `frun
+serve` and `@fnet/form-signature` 0.1.1:
+
+- **The long way**, every screen. The contact fields with Tab between them and Enter to
+  send; the day typed into the date field of the browser; the choice with its letter (`A`)
+  and Enter; two pictures given to the file field and a third added by a person in the
+  page; the matrix sent with a line missing (`The courier: Please pick one.`, and the `*`
+  at that line), then with both; two wishes picked with the mouse, after which the other
+  two were pale, and the second moved up with its `↑` button; a note of two lines sent with
+  Cmd and Enter; a signature of three strokes drawn with the mouse. The review said
+  `3 photo(s)`, the end `Your report is C-0002. We have 3 photo(s) with it.`, and the
+  folder of the server had `report.json` and the three pictures.
+- **The short way** was gone through by a person (came too late, two wishes, a drawn
+  signature; the server kept `report.json` only), and once more with a typed signature and
+  the server stopped before `Send the report`: the page said
+  `We could not send your report`. The server was started again, `Try again` led back to
+  the review, and sending then gave `Your report is C-0003.`
+
 ## What building it showed
 
 A flow that is used finds what small examples do not.
@@ -238,6 +257,12 @@ A flow that is used finds what small examples do not.
   many, in both.
 - **A play list needs to wait for a screen before it types.** Typing right after a click
   can reach the screen that is about to go. Naming the screen first is the wait.
+- **Going through it by hand found what the play lists could not.** After `Type instead`
+  on the signature the keyboard stayed on that button: the name went nowhere, and the space
+  in it switched back to drawing. A play list gives the name to the field, a person types
+  where the keyboard is. Fixed in `@fnet/form-signature` 0.1.2, with a test.
+- **On a Mac the long text says `Ctrl + Enter ↵`** beside its button. Cmd with Enter sends
+  as well; the words do not say so.
 
 ## Limits
 
@@ -249,9 +274,9 @@ A flow that is used finds what small examples do not.
 - **The photos are sent one after another**, without a sign of progress; a photo the server
   refuses is not counted, and the person is not told which one.
 - **No way back to an earlier question**, and no way to start over from the last screen.
-- Not measured: a real browser gone through by hand (the pages are played in a DOM), a real
-  phone, the camera of a phone as the source of a photo, a slow connection, several people
-  at once.
+- Not measured: a browser other than Chrome at a desk, a real phone, a finger as the pen of
+  the signature, the camera of a phone as the source of a photo, a slow connection, several
+  people at once.
 
 ## Related
 
