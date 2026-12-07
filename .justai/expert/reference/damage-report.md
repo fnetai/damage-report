@@ -31,6 +31,7 @@ queries:
   - "Is there an example of a flow with a progress bar and a back button?"
   - "Is there an example of a flow whose screens push like a phone app?"
   - "Is there an example of a flow that shows its progress as steps?"
+  - "Is there an example of a flow where the back button of the browser goes back a question?"
   - "What happens to the photos when a person goes back and changes an earlier answer?"
   - "How do I stop a person from going back after the report is sent?"
   - "What should a flow show when the server does not answer?"
@@ -65,7 +66,7 @@ queries:
 # `damage-report`: a walk through
 
 The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
-1.4.5, with `@fnet/react-layout-asya` 0.2.7, `@fnet/react-app` 0.1.26, `@fnet/form-file`
+1.4.5, with `@fnet/react-layout-asya` 0.2.8, `@fnet/react-app` 0.1.27, `@fnet/form-file`
 0.1.2 and `@fnet/form-signature` 0.1.3. What it does is played by four lists in `fnet/flows.yml` (`frun play`); the server
 was also asked by hand with `curl`, and the pages were gone through by hand in Chrome at a
 desk. What was not tried is said under "Limits".
@@ -159,6 +160,7 @@ app:
     progress: steps
     transition: push
     back: true
+    history: true
 ```
 
 - **Every question has a line in nine pieces** above it, filled up to the question the
@@ -180,11 +182,15 @@ app:
   was shown.
 - **The report is sent: the door closes.** The last screen says `back: false`. Nobody goes
   back from `Thank you` to the review and sends a second report.
-- **The group has both ways.** `delivery`, the flow inside the group, says
-  `features: back: true` itself: its second question goes back to its first. The arrow of
-  the group, above its heading, leads to the screen before the group. A person who comes
-  back to the group from a later screen starts at its first question, and both questions
-  have the answers they had.
+- **The group has both ways, and one arrow.** `delivery`, the flow inside the group, says
+  `features: back: true` itself: its second question goes back to its first. The arrow
+  stands in the head of the group and leads the nearest way: from the second question to
+  the first, from the first to the screen before the group. A person who comes back to the
+  group from a later screen starts at its first question, and both questions have the
+  answers they had.
+- **The back of the browser goes the same way** (`history: true`): on a phone a person
+  swipes back, and gets the question before, with what they had typed; from the welcome,
+  and after the report is sent, it leaves the page.
 
 None of it is written in a step. It is described in the forms reference of the Flownet
 CLI ("How far, and the way back").
@@ -261,7 +267,7 @@ ways. Each starts the built server with a new, empty folder.
 | --- | --- | --- |
 | `play` | every screen: contact, the delivery, damaged, two photos, the matrix, a ranking of two, a note, a typed signature, the review, send | `Your report is C-0001. We have 2 photo(s) with it.`, and the server kept `report.json` and both photos |
 | `play-late` | the short way: came too late, so no photos and no matrix; the ranking sent empty first, which is refused | `We have 0 photo(s) with it.`, and the server kept `report.json` only |
-| `play-back` | the way back: back inside the group, with the order number still there; back to the group from the question after it, with both answers there; two photos given, back to them (they are listed), back again, and now it only came late; back from the review to the typed signature; how far on the way (0, 11, 22, 44, 56, 89, 100) | the review says `0 photo(s)`, the end `We have 0 photo(s) with it.` and has no way back, and the server kept `report.json` only |
+| `play-back` | the way back: back inside the group with its one arrow, with the order number still there, and again with the back of the browser (forward leads nowhere); back to the group from the question after it, with both answers there; two photos given, back to them (they are listed), back again, and now it only came late; back from the review to the typed signature; how far on the way (0, 11, 22, 44, 56, 89, 100) | the review says `0 photo(s)`, the end `We have 0 photo(s) with it.` and has no way back, and the server kept `report.json` only |
 | `play-offline` | the same without a server | `We could not send your report`, and `Try again` leads back to the review with everything kept |
 
 Each list names every screen it expects, word for word, so a change to what a person reads
@@ -316,7 +322,10 @@ A flow that is used finds what small examples do not.
   flows, `progress:` on three screens, `back: false` on one), once the CLI could give them.
   Then the line that fills read like a download, and the screens changed all the same way:
   the frame learned to show a place among steps and the app to change screens in ten ways,
-  and the flow took `progress: steps` and `transition: push` with two more lines.
+  and the flow took `progress: steps` and `transition: push` with two more lines. The
+  group showed two arrows, and the back of the browser left the page from the tenth
+  question as from the first: the frame learned to show one arrow for a frame inside a
+  frame, the app to keep the back of the browser, and the flow took `history: true`.
   Two forms could not take their answer back, so a person who went back had to choose the
   photos and sign again: `@fnet/form-file` 0.1.2 and `@fnet/form-signature` 0.1.3 start
   with the answer they gave.
@@ -341,9 +350,9 @@ A flow that is used finds what small examples do not.
 - **No way to start over from the last screen.**
 - **A person who comes back to the group** from a later screen starts at its first
   question, not at its last. The answers are there.
-- **Two arrows in the group.** From its second question on, the group shows the arrow of
-  the flow around it above its heading and the arrow of its own flow above the question.
-  The first leaves the group, the second goes to the question before.
+- **The swipe back of a real phone was not tried**, nor Safari or Firefox: the back of the
+  browser was pressed in Chrome at a desk (in the reference flow `form/37.yml` of
+  `fnetai/cli`) and in the play.
 - **After a failed sending and `Try again`**, the way back from the review leads to the
   screen that said it failed, and from there to the review again: `Try again` goes on to
   the review as a step, not back to it.
