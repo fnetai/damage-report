@@ -62,6 +62,105 @@ $meta:
           - C-0001/photo-box.jpg
           - C-0001/photo-inside.png
 
+  # The way back: every screen has one, the answers come back with it, and what was answered
+  # on a way that is not taken again is gone. Here two photos are given, the person goes back
+  # and says the parcel only came late: the report is sent with no photo.
+  play-back:
+    server:
+      port: 8792
+      args:
+        dir: "<tmp>"
+    steps:
+      - screen: "Something wrong with your delivery? | Tell us what happened. It takes about two minutes. | Report a problem"
+      - progress: none
+      - gone: .asya-back
+      - click: Report a problem
+      - screen: "Who are you? | First name | * | Last name | Email | * | OK | press Enter ↵"
+      - progress: 0
+      - there: .asya-back
+      - type: Ada
+        into: "input[name=first]"
+      - type: ada@example.com
+        into: "input[name=email]"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - progress: 11
+      # The group has the way back of the flow around it; its first question has none of its own.
+      - gone: ".asya .asya .asya-back"
+      - type: A-10482
+        into: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      - click: ".asya .asya .asya-back"
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - field: A-10482
+        of: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      - type: "2026-12-04"
+        into: ".asya-field"
+      - click: OK
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - progress: 22
+      # Back to the group: it starts at its first question, and both have the answers they had.
+      - click: .asya-back
+      - screen: "Your delivery | So that we can find it, Ada. | What is the order number? | It is on the label, and in the email we sent. | OK | press Enter ↵"
+      - field: A-10482
+        of: ".asya-field"
+      - click: OK
+      - screen: "Your delivery | So that we can find it, Ada. | When did it arrive? | OK | press Enter ↵"
+      - field: "2026-12-04"
+        of: ".asya-field"
+      - click: OK
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - click: It arrived damaged
+      - click: OK
+      - screen: "Show us | One to three photos of the parcel and what was in it. | Choose files | or drop them here | OK | press Enter ↵"
+      - choose:
+          - name: box.jpg
+            type: image/jpeg
+            text: a picture of the box
+          - name: inside.png
+            type: image/png
+            text: a picture of what was inside
+        into: "[data-picker]"
+      - click: OK
+      - screen: "How did it reach you? | The packaging | Bad | Fine | Good | The courier | Bad | Fine | Good | OK | press Enter ↵"
+      - progress: 44
+      - click: .asya-back
+      # The photos are still there.
+      - there: "[data-files] li:nth-child(2)"
+      - click: .asya-back
+      - screen: "What went wrong? | A | It arrived damaged | B | Something is missing | C | It is not what I ordered | D | It came too late | OK | press Enter ↵"
+      - there: "[role='radio'][aria-checked='true']"
+      - click: It came too late
+      - click: OK
+      - screen: "What would put it right? | Pick up to two, the one you prefer first. | A replacement | My money back | A repair | A voucher | OK | press Enter ↵"
+      - progress: 56
+      - click: A voucher
+      - click: OK
+      - screen: "Anything else we should know? | OK | Ctrl + Enter ↵"
+      - click: OK
+      - screen: "Sign your report | To say that what you told us is true. | Sign here | Clear | Type instead | OK | press Enter ↵"
+      - click: Type instead
+      - type: Ada Lovelace
+        into: "[data-typed]"
+      - click: OK
+      - screen: "Ready to send? | Order A-10482, 0 photo(s), signed by Ada. We will answer at ada@example.com. | Send the report"
+      - progress: 89
+      - click: .asya-back
+      # The typed signature is in its field again.
+      - field: Ada Lovelace
+        of: "[data-typed]"
+      - click: OK
+      - screen: "Ready to send? | Order A-10482, 0 photo(s), signed by Ada. We will answer at ada@example.com. | Send the report"
+      - click: Send the report
+      - screen: "Thank you, Ada | Your report is C-0001. We have 0 photo(s) with it."
+      - progress: 100
+      - gone: .asya-back
+      - kept:
+          - C-0001/report.json
+
   # The short way: a delivery that only came late has no photos and no packaging to judge.
   play-late:
     server:
@@ -218,12 +317,17 @@ main:
 
 # The pages: one question at a time, and at the end the report goes to the server above.
 app:
+  # Every screen is told how far the person is, and has a way back to the one before.
+  features:
+    progress: true
+    back: true
   steps:
     - welcome:
         form: npm:@fnet/form-dialog
         props:
           title: Something wrong with your delivery?
           description: Tell us what happened. It takes about two minutes.
+          progress: false
           controls:
             - title: Report a problem
 
@@ -369,19 +473,25 @@ app:
         props:
           title: We could not send your report
           description: Nothing is lost. Check your connection and try again.
+          progress: false
           controls:
             - title: Try again
               m::action:
                 next: review
 
+    # The report is sent: that cannot be taken back, so this screen has no way back.
     - done:
         form: npm:@fnet/form-dialog
         props:
           title: e::`Thank you, ${v::who.first}`
           description: e::`Your report is ${v::claim.id}. We have ${v::claim.photos} photo(s) with it.`
+          progress: 1
+        back: false
 
-# The questions of the group "Your delivery".
+# The questions of the group "Your delivery". The second has a way back to the first.
 delivery:
+  features:
+    back: true
   steps:
     - order:
         form: npm:@fnet/form-text

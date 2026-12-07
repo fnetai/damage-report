@@ -17,8 +17,8 @@ summary: |
   contact fields, a group of questions, a choice with a question that is left out, photos,
   a matrix, a ranking, a long text, a signature, a review, an end), and in the same project
   the server that takes the report and its photos. The document covers what the flow is for,
-  the file of flows part by part, how an answer leads to the next screen, how the report is
-  sent and what happens when the server does not answer, the server and its two addresses,
+  the file of flows part by part, how an answer leads to the next screen, how far and the way
+  back on every screen, how the report is sent and what happens when the server does not answer, the server and its two addresses,
   what is checked and how, what building it showed about Flownet, and the limits.
 
 queries:
@@ -28,6 +28,9 @@ queries:
   - "How do I send the answers of a form flow to a server?"
   - "How do I send the photos of a file question to a server from a flow?"
   - "How do I leave out questions depending on an answer in a longer flow?"
+  - "Is there an example of a flow with a progress bar and a back button?"
+  - "What happens to the photos when a person goes back and changes an earlier answer?"
+  - "How do I stop a person from going back after the report is sent?"
   - "What should a flow show when the server does not answer?"
   - "How do I keep a backend and its pages in one Flownet project?"
   - "How do I take an uploaded file in a flow that is a server?"
@@ -42,6 +45,8 @@ queries:
   - "try except in a function of a form"
   - "review screen that sends"
   - "play with a server"
+  - "features progress back in a real flow"
+  - "back: false after sending"
 
   # Imperative/task forms
   - "Build a report form with photos and a signature"
@@ -58,7 +63,8 @@ queries:
 # `damage-report`: a walk through
 
 The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
-1.4.5. What it does is played by three lists in `fnet/flows.yml` (`frun play`); the server
+1.4.5, with `@fnet/react-layout-asya` 0.2.6, `@fnet/react-app` 0.1.25, `@fnet/form-file`
+0.1.2 and `@fnet/form-signature` 0.1.3. What it does is played by four lists in `fnet/flows.yml` (`frun play`); the server
 was also asked by hand with `curl`, and the pages were gone through by hand in Chrome at a
 desk. What was not tried is said under "Limits".
 
@@ -141,6 +147,38 @@ result is what the flow inside returned:
     result: delivery
 ```
 
+### How far, and the way back
+
+The flow `app` says it once:
+
+```yaml
+app:
+  features:
+    progress: true
+    back: true
+```
+
+- **Every question has a line that fills** above it. The nine screens from `who` to
+  `review` are counted; the welcome and `not-sent` say `progress: false` and have none, and
+  the last screen says `progress: 1`.
+- **Every screen after the first has an arrow** before that line: the way back to the
+  screen before. The answer of that screen is there again: the fields, the choice, the
+  photos, the matrix, the order of the wishes, the note, the signature.
+- **A way that is not taken again leaves nothing behind.** A person who gave two photos,
+  went back and said the parcel only came late, is not asked for photos, and the report is
+  sent with none. Going back puts the variables of the flow back to the moment that screen
+  was shown.
+- **The report is sent: the door closes.** The last screen says `back: false`. Nobody goes
+  back from `Thank you` to the review and sends a second report.
+- **The group has both ways.** `delivery`, the flow inside the group, says
+  `features: back: true` itself: its second question goes back to its first. The arrow of
+  the group, above its heading, leads to the screen before the group. A person who comes
+  back to the group from a later screen starts at its first question, and both questions
+  have the answers they had.
+
+None of it is written in a step. It is described in the forms reference of the Flownet
+CLI ("How far, and the way back").
+
 ### Words that use an earlier answer
 
 `e::` in a prop is worked out when the step runs, so a screen can speak to the person:
@@ -206,13 +244,14 @@ with `output:`.
 
 ## What is checked, and how
 
-`frun play` builds the project and goes through the pages in a DOM (`play/play.mjs`), three
+`frun play` builds the project and goes through the pages in a DOM (`play/play.mjs`), four
 ways. Each starts the built server with a new, empty folder.
 
 | List | Goes through | Ends with |
 | --- | --- | --- |
 | `play` | every screen: contact, the delivery, damaged, two photos, the matrix, a ranking of two, a note, a typed signature, the review, send | `Your report is C-0001. We have 2 photo(s) with it.`, and the server kept `report.json` and both photos |
 | `play-late` | the short way: came too late, so no photos and no matrix; the ranking sent empty first, which is refused | `We have 0 photo(s) with it.`, and the server kept `report.json` only |
+| `play-back` | the way back: back inside the group, with the order number still there; back to the group from the question after it, with both answers there; two photos given, back to them (they are listed), back again, and now it only came late; back from the review to the typed signature; how far on the way (0, 11, 22, 44, 56, 89, 100) | the review says `0 photo(s)`, the end `We have 0 photo(s) with it.` and has no way back, and the server kept `report.json` only |
 | `play-offline` | the same without a server | `We could not send your report`, and `Try again` leads back to the review with everything kept |
 
 Each list names every screen it expects, word for word, so a change to what a person reads
@@ -235,6 +274,11 @@ serve` and `@fnet/form-signature` 0.1.1:
   Cmd and Enter; a signature of three strokes drawn with the mouse. The review said
   `3 photo(s)`, the end `Your report is C-0002. We have 3 photo(s) with it.`, and the
   folder of the server had `report.json` and the three pictures.
+- **With how far and the way back** (built with `@fnet/react-app` 0.1.25): the line and
+  the arrow on every question, in the group an arrow above its heading and one above its
+  second question; the short way with a drawn signature, on to the review, back with the
+  arrow (the drawing was still in its place), on again and sent: the last screen had a
+  full line and no arrow.
 - **The short way** was gone through by a person (came too late, two wishes, a drawn
   signature; the server kept `report.json` only), and once more with a typed signature and
   the server stopped before `Send the report`: the page said
@@ -255,6 +299,12 @@ A flow that is used finds what small examples do not.
   asked for an answer; in `@fnet/form-choice`, nothing picked was what `required` decided,
   also with `min`. They agree since `@fnet/form-choice` 0.1.2: `min` asks for at least so
   many, in both.
+- **It asked for a way back, and for how far.** Twelve screens in a row without either was
+  the first thing a person missed. The flow got both with five lines (`features:` on two
+  flows, `progress:` on three screens, `back: false` on one), once the CLI could give them.
+  Two forms could not take their answer back, so a person who went back had to choose the
+  photos and sign again: `@fnet/form-file` 0.1.2 and `@fnet/form-signature` 0.1.3 start
+  with the answer they gave.
 - **A play list needs to wait for a screen before it types.** Typing right after a click
   can reach the screen that is about to go. Naming the screen first is the wait.
 - **Going through it by hand found what the play lists could not.** After `Type instead`
@@ -273,7 +323,15 @@ A flow that is used finds what small examples do not.
   to anyone again.
 - **The photos are sent one after another**, without a sign of progress; a photo the server
   refuses is not counted, and the person is not told which one.
-- **No way back to an earlier question**, and no way to start over from the last screen.
+- **No way to start over from the last screen.**
+- **A person who comes back to the group** from a later screen starts at its first
+  question, not at its last. The answers are there.
+- **Two arrows in the group.** From its second question on, the group shows the arrow of
+  the flow around it above its heading and the arrow of its own flow above the question.
+  The first leaves the group, the second goes to the question before.
+- **After a failed sending and `Try again`**, the way back from the review leads to the
+  screen that said it failed, and from there to the review again: `Try again` goes on to
+  the review as a step, not back to it.
 - Not measured: a browser other than Chrome at a desk, a real phone, a finger as the pen of
   the signature, the camera of a phone as the source of a photo, a slow connection, several
   people at once.

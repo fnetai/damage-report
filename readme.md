@@ -10,14 +10,16 @@ and send. A server takes the report and its photos and answers with a number.
 One project, one file of flows ([fnet/flows.yml](fnet/flows.yml)):
 
 - `app`: the pages, twelve screens made of the published forms of Flownet. No form is
-  written in this project.
+  written in this project. Every question says how far the person is and has a way back
+  to the one before (`features: progress` and `back` on the flow); after the report is
+  sent, the way back is closed (`back: false`).
 - `main`: the server. It serves the pages and takes the report (`POST /api/claims`) and its
   photos (`PUT /api/claims/:id/photos/:name`).
 - `delivery`: two questions that belong together, shown under one heading.
 
 ```
 frun serve     # build, then the server with its pages on http://127.0.0.1:8792
-frun play      # build, then go through the pages in a DOM, three ways
+frun play      # build, then go through the pages in a DOM, four ways
 ```
 
 Needs the Flownet CLI after 1.28.0 (`main` of `fnetai/cli` today) and Bun.
