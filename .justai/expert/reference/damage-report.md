@@ -67,7 +67,7 @@ queries:
 
 The project as it is on `main`, built with the Flownet CLI on `main` after 1.28.0 and Bun
 1.4.5, with `@fnet/react-layout-asya` 0.2.8, `@fnet/react-app` 0.1.28, `@fnet/form-file`
-0.1.2 and `@fnet/form-signature` 0.1.3. What it does is played by four lists in `fnet/flows.yml` (`frun play`); the server
+0.1.2 and `@fnet/form-signature` 0.1.3. What it does is played by four lists in `src/index.yml` (`fnet play`); the server
 was also asked by hand with `curl`, and the pages were gone through by hand in Chrome at a
 desk. What was not tried is said under "Limits".
 
@@ -83,7 +83,7 @@ It is the kind of thing form tools are bought for. Here it is one file of flows.
 
 ## One file, three flows
 
-`fnet/flows.yml` holds everything that happens:
+`src/index.yml` holds everything that happens:
 
 | Flow | Is |
 | --- | --- |
@@ -260,15 +260,17 @@ with `output:`.
 
 ## What is checked, and how
 
-`frun play` builds the project and goes through the pages in a DOM (`play/play.mjs`), four
-ways. Each starts the built server with a new, empty folder.
+`fnet play` builds the project and goes through the pages in a DOM, four ways: the four
+lists under `$play` in the flows file. Each starts the built server with a new, empty
+folder. The player is not a file of this project: the build writes it (see the play
+reference of the Flownet CLI).
 
 | List | Goes through | Ends with |
 | --- | --- | --- |
-| `play` | every screen: contact, the delivery, damaged, two photos, the matrix, a ranking of two, a note, a typed signature, the review, send | `Your report is C-0001. We have 2 photo(s) with it.`, and the server kept `report.json` and both photos |
-| `play-late` | the short way: came too late, so no photos and no matrix; the ranking sent empty first, which is refused | `We have 0 photo(s) with it.`, and the server kept `report.json` only |
-| `play-back` | the way back: back inside the group with its one arrow, with the order number still there, and again with the back of the browser (forward leads nowhere); back into the group from the question after it, at its second question, and on to its first, with both answers there; two photos given, back to them (they are listed), back again, and now it only came late; back from the review to the typed signature; how far on the way (0, 11, 22, 44, 56, 89, 100) | the review says `0 photo(s)`, the end `We have 0 photo(s) with it.` and has no way back, and the server kept `report.json` only |
-| `play-offline` | the same without a server | `We could not send your report`, and `Try again` leads back to the review with everything kept |
+| `damaged` | every screen: contact, the delivery, damaged, two photos, the matrix, a ranking of two, a note, a typed signature, the review, send | `Your report is C-0001. We have 2 photo(s) with it.`, and the server kept `report.json` and both photos |
+| `late` | the short way: came too late, so no photos and no matrix; the ranking sent empty first, which is refused | `We have 0 photo(s) with it.`, and the server kept `report.json` only |
+| `back` | the way back: back inside the group with its one arrow, with the order number still there, and again with the back of the browser (forward leads nowhere); back into the group from the question after it, at its second question, and on to its first, with both answers there; two photos given, back to them (they are listed), back again, and now it only came late; back from the review to the typed signature; how far on the way (0, 11, 22, 44, 56, 89, 100) | the review says `0 photo(s)`, the end `We have 0 photo(s) with it.` and has no way back, and the server kept `report.json` only |
+| `offline` | the same without a server | `We could not send your report`, and `Try again` leads back to the review with everything kept |
 
 Each list names every screen it expects, word for word, so a change to what a person reads
 shows up as a difference.

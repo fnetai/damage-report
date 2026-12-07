@@ -55,6 +55,7 @@ Built with the Flownet CLI on `main` after 1.28.0 and Bun 1.4.5, with `@fnet/for
 
 | Folder | Holds |
 | --- | --- |
-| `fnet/` | `flows.yml`: the flows `main`, `app` and `delivery`, and four play lists |
-| `src/` | `save-claim.js`, `save-photo.js`, `send-json.js` (server); `send-report.js` (page) |
-| `play/` | `play.mjs`: goes through the pages in a DOM, with the server running |
+| `src/` | `index.yml`: the flows `main`, `app` and `delivery`, and four play lists (`$play`). `save-claim.js`, `save-photo.js`, `send-json.js` (server); `send-report.js` (page) |
+
+Nothing else: no folder for the player and none for the workspace's paths. `fnet play`
+plays the lists, `fnet cli` runs the built server, and the build writes both.

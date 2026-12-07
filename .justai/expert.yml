@@ -5,17 +5,12 @@
 # through the project: written for someone, a developer or an agent, who wants to see a
 # whole Flownet flow that people use, with its pages and its server, and build one like it.
 #
-# Three sources are synced with it:
+# One source is synced with it:
 #
-#   fnet/    the flows: the server, the pages, the group of questions, and the play lists
-#   src/     the functions the flows call, on the server and in the page
-#   play/    the tool that goes through the pages in a DOM
+#   src/     the flows (the server, the pages, the group of questions) with their play
+#            lists, and the functions the flows call, on the server and in the page
 #
 # Patterns match the file name and folders are searched already.
 sources:
-  - dir: fnet
-    patterns: ["*.yml"]
   - dir: src
     patterns: ["*"]
-  - dir: play
-    patterns: ["*.mjs"]
